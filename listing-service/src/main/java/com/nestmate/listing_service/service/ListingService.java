@@ -4,6 +4,8 @@ import com.nestmate.listing_service.dto.CreateListingRequest;
 import com.nestmate.listing_service.dto.ListingResponse;
 import com.nestmate.listing_service.entity.Listing;
 import com.nestmate.listing_service.repository.ListingRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
@@ -16,6 +18,8 @@ import static java.util.stream.Collectors.toList;
 
 @Service
 public class ListingService {
+
+    private static final Logger log = LoggerFactory.getLogger(ListingService.class);
 
     @Autowired
     private KafkaTemplate<String, String> kafkaTemplate;
@@ -44,7 +48,7 @@ public class ListingService {
                     "New listing created by userId: " + saved.getUserId() +
                             " at location: " + saved.getLocation());
         } catch (Exception e) {
-            System.out.println("Kafka not available, skipping notification: " + e.getMessage());
+            log.warn("Kafka unavailable, notification for listing {} was not sent: {}", saved.getId(), e.getMessage());
         }
         return mapToResponse(saved);
     }

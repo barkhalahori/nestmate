@@ -24,7 +24,6 @@ public class MatchingService {
     private static final String LISTING_SERVICE_URL = "http://localhost:8082";
 
     public List<ListingResponse> getMatchedListings(Long userId, String token) {
-        System.out.println("Token being sent: " + token);
         // Step 1 - fetch profile WITH token
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization",token);
