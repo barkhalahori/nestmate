@@ -3,7 +3,9 @@ package com.nestmate.matching_service.controller;
 import com.nestmate.matching_service.dto.ListingResponse;
 import com.nestmate.matching_service.service.MatchingService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.HttpClientErrorException;
 
 import java.util.List;
 
@@ -21,5 +23,12 @@ public class MatchingController {
         return matchingService.getMatchedListings(userId, authHeader);
     }
 
+    // If user-service / listing-service reject the call (e.g. 401 expired token),
+    // return that same status to the client instead of a generic 500.
+    // This is what lets the frontend know it should refresh its token.
+    @ExceptionHandler(HttpClientErrorException.class)
+    public ResponseEntity<String> handleDownstreamError(HttpClientErrorException e) {
+        return ResponseEntity.status(e.getStatusCode()).body(e.getResponseBodyAsString());
+    }
 
 }

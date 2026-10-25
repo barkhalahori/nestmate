@@ -36,18 +36,6 @@ public class JwtFilter extends OncePerRequestFilter {
         //Token is being extracted
         String token = authHeader.substring(7);
 
-        System.out.println("=== JWT FILTER DEBUG ===");
-        System.out.println("Request URI: " + request.getRequestURI());
-        System.out.println("Token first 50 chars: " + token.substring(0, Math.min(50, token.length())));
-        System.out.println("Is valid: " + jwtUtil.isTokenValid(token));
-        String emailDebug = jwtUtil.extractEmail(token);
-        System.out.println("Email extracted: " + emailDebug);
-        System.out.println("========================");
-
-//        System.out.println("Token received: " + token);
-//        System.out.println("Is valid: " + jwtUtil.isTokenValid(token));
-
-
         //isTokenValid method checks: 1) Is the signature valid? 2) Is it not expired?
         //If either fails...it returns false and we immediately send back 401
         if(!jwtUtil.isTokenValid(token)){
