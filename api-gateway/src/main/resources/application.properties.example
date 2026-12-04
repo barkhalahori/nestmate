@@ -12,3 +12,15 @@ spring.cloud.gateway.routes[1].predicates[0]=Path=/listings/**
 spring.cloud.gateway.routes[2].id=notification-service
 spring.cloud.gateway.routes[2].uri=http://localhost:8083
 spring.cloud.gateway.routes[2].predicates[0]=Path=/notifications/**
+
+spring.cloud.gateway.routes[3].id=matching-service
+spring.cloud.gateway.routes[3].uri=http://localhost:8084
+spring.cloud.gateway.routes[3].predicates[0]=Path=/match/**
+
+spring.cloud.gateway.routes[4].id=user-service-profile
+spring.cloud.gateway.routes[4].uri=http://localhost:8081
+spring.cloud.gateway.routes[4].predicates[0]=Path=/profile/**
+
+spring.cloud.gateway.routes[5].id=payment-service
+spring.cloud.gateway.routes[5].uri=http://localhost:8085
+spring.cloud.gateway.routes[5].predicates[0]=Path=/payments/**
