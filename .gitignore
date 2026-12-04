@@ -11,3 +11,5 @@
 # Env files
 **/.env
 *.env
+# Node
+node_modules/
