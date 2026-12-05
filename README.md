@@ -108,6 +108,7 @@ Then edit the copies:
 
 - **user-service, listing-service, payment-service:** set your MySQL username and password.
 - **payment-service:** set `stripe.secret.key` to your Stripe **test** key.
+- **user-service, listing-service, payment-service:** also set `jwt.secret` to a long random string (at least 32 characters). **All three must use the same value**, because user-service signs the tokens and the other two verify them. Generation commands are below.
 - **user-service** reads Google OAuth credentials from environment variables. Set them before starting it (any placeholder value is enough if you don't need Google sign-in):
 
 ```powershell
@@ -117,6 +118,16 @@ $env:GOOGLE_CLIENT_ID="your_client_id"; $env:GOOGLE_CLIENT_SECRET="your_client_s
 export GOOGLE_CLIENT_ID=your_client_id GOOGLE_CLIENT_SECRET=your_client_secret
 ```
 
+Generate a value for `jwt.secret` with:
+
+```powershell
+# Windows (PowerShell)
+$b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
+```
+```bash
+# macOS / Linux
+openssl rand -base64 48
+```
 ### 4. Start Kafka and Ollama
 
 ```bash
