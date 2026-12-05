@@ -3,6 +3,7 @@ package com.nestmate.user_service.config;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
@@ -10,9 +11,11 @@ import java.util.Date;
 @Component
 public class JwtUtil {
 
-    private final SecretKey key = Keys.hmacShaKeyFor(
-            "nestmate-secret-key-must-be-at-least-32-chars!!".getBytes()
-    );
+    private final SecretKey key;
+
+    public JwtUtil(@Value("${jwt.secret}") String secret) {
+        this.key = Keys.hmacShaKeyFor(secret.getBytes());
+    }
 
     private final long ACCESS_TOKEN_EXPIRY  = 1000 * 60 * 15;           // 15 minutes
     private final long REFRESH_TOKEN_EXPIRY = 1000 * 60 * 60 * 24 * 7;  // 7 days
