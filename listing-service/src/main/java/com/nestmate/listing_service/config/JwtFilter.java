@@ -11,6 +11,7 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.io.IOException;
 import java.util.List;
@@ -41,12 +42,23 @@ public class JwtFilter extends OncePerRequestFilter {
             return;
         }
 
+//        String email = jwtUtil.extractEmail(token);
+//
+//        UserDetails userDetails = User.withUsername(email)
+//                .password("")
+//                .authorities(List.of())
+//                .build();
+
         String email = jwtUtil.extractEmail(token);
+        String role = jwtUtil.extractRole(token);
+        Long userId = jwtUtil.extractUserId(token);
 
         UserDetails userDetails = User.withUsername(email)
                 .password("")
-                .authorities(List.of())
+                .authorities(List.of(new SimpleGrantedAuthority("ROLE_" + role)))
                 .build();
+
+        request.setAttribute("userId", userId);
 
         UsernamePasswordAuthenticationToken authToken =
                 new UsernamePasswordAuthenticationToken(

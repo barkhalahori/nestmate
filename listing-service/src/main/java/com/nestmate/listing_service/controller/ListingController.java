@@ -16,8 +16,9 @@ public class ListingController {
     private ListingService listingService;
 
     @PostMapping
-    public ListingResponse createListing(@RequestBody CreateListingRequest request){
-        return listingService.createListing(request);
+    public ListingResponse createListing(@RequestBody CreateListingRequest request,
+                                         @RequestAttribute("userId") Long userId){ //It reads the userId taken from the verified token inside JwtFilter
+        return listingService.createListing(request, userId);
     }
 
     @GetMapping("/user/{userId}")

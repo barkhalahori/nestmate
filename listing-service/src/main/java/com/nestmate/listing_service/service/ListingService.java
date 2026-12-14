@@ -27,11 +27,11 @@ public class ListingService {
     @Autowired
     private ListingRepository listingRepository;
 
-    public ListingResponse createListing(CreateListingRequest request){
+    public ListingResponse createListing(CreateListingRequest request, Long userId){
         Listing listing = new Listing();
         listing.setCreatedAt(LocalDateTime.now());
         listing.setStatus("AVAILABLE");
-        listing.setUserId(request.getUserId());
+        listing.setUserId(userId); //now the owner of the new listing is the userId that came from the token and not what the browser puts in the form.
         listing.setLocation(request.getLocation());
         listing.setRent(request.getRent());
         listing.setTotalBeds(request.getTotalBeds());
