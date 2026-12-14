@@ -196,11 +196,11 @@ Requests from the React app go to the gateway at `http://localhost:8080`, except
 | GET | /profile/{userId} | Get a user's preferences | Yes |
 
 ### Listings (listing-service)
-| Method | Endpoint | Description | Token required |
-|---|---|---|---|
-| POST | /listings | Create a listing | Yes |
-| GET | /listings | List all listings | Yes |
-| GET | /listings/user/{userId} | Listings posted by one user | Yes |
+| Method | Endpoint | Description | Token required      |
+|---|---|---|---------------------|
+| POST | /listings | Create a listing | Yes (LANDLORD role) |
+| GET | /listings | List all listings | Yes                 |
+| GET | /listings/user/{userId} | Listings posted by one user | Yes                 |
 
 ### Matching (matching-service)
 | Method | Endpoint | Description | Token required |
@@ -256,7 +256,7 @@ This is a rule-based weighted score, not a trained model. Possible next steps ar
 ## Known limitations & roadmap
 
 - **Payments are incomplete.** The PaymentIntent is created, but the frontend has no Stripe.js card form, and `/payments/webhook` accepts a plain payment ID without verifying Stripe's signature, so payments stay `PENDING`. payment-service also has no JWT filter yet.
-- **Roles are not enforced on the backend.** The role is stored in the JWT and drives the UI (Landlord vs Seeker dashboard), but endpoints only check that a user is logged in.
+- **Role enforcement is partial.** `POST /listings` requires the `LANDLORD` role and takes the listing owner from the verified JWT. Other endpoints (profile, matching, payments) still trust the `userId` in the URL and only check that the caller is logged in. Roles are account types chosen at registration, not an admin privilege system.
 - **Refresh tokens are stateless**, so they cannot be revoked before they expire. Planned: store them in the database, rotate on use, add logout.
 - **Notifications are only logged.** Email or push delivery is not implemented.
 - **Chatbot has no access to listing data**, so it can give generic or incorrect answers about what the platform offers.
