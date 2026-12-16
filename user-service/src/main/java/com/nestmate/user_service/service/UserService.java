@@ -50,7 +50,8 @@ public class UserService {
     }
 
     public RefreshResponse refresh(RefreshRequest request){
-        if(jwtUtil.isTokenValid(request.getRefreshToken())){
+        if(jwtUtil.isTokenValid(request.getRefreshToken())
+                && "refresh".equals(jwtUtil.extractType(request.getRefreshToken()))){
             String email = jwtUtil.extractEmail(request.getRefreshToken());
             User user = userRepository.findByEmail(email)
                     .orElseThrow(()-> new RuntimeException("User not found"));

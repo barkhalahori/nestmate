@@ -59,4 +59,13 @@ public class JwtUtil {
             return false;
         }
     }
+
+    public String extractType(String token){
+        return Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .get("type", String.class);
+    }
 }

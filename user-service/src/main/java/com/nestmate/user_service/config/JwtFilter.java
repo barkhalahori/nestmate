@@ -38,7 +38,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
         //isTokenValid method checks: 1) Is the signature valid? 2) Is it not expired?
         //If either fails...it returns false and we immediately send back 401
-        if(!jwtUtil.isTokenValid(token)){
+        if(!jwtUtil.isTokenValid(token) || !"acess".equals(jwtUtil.extractType(token))){
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }

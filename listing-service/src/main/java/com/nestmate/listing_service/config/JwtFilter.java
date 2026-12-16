@@ -37,7 +37,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String token = authHeader.substring(7);
 
-        if (!jwtUtil.isTokenValid(token)) {
+        if (!jwtUtil.isTokenValid(token) || !"access".equals(jwtUtil.extractType(token))) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }
