@@ -45,11 +45,18 @@ public class ListingService {
 
         try {
             kafkaTemplate.send("listing-created",
-                    "New listing created by userId: " + saved.getUserId() +
-                            " at location: " + saved.getLocation());
+                            "New listing created by userId: " + saved.getUserId() +
+                                    " at location: " + saved.getLocation())
+                    .whenComplete((result, ex) -> {
+                        if (ex != null) {
+                            log.warn("Notification for listing {} was not delivered to Kafka: {}",
+                                    saved.getId(), ex.getMessage());
+                        }
+                    });
         } catch (Exception e) {
             log.warn("Kafka unavailable, notification for listing {} was not sent: {}", saved.getId(), e.getMessage());
         }
+
         return mapToResponse(saved);
     }
 
