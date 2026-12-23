@@ -68,4 +68,13 @@ public class JwtUtil {
                 .getPayload()
                 .get("type", String.class);
     }
+    public Long extractUserId(String token) {
+        Number id = Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .get("userId", Number.class);
+        return id == null ? null : id.longValue();
+    }
 }

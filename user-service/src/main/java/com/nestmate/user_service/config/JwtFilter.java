@@ -63,6 +63,7 @@ public class JwtFilter extends OncePerRequestFilter {
         UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(userDetails,null, userDetails.getAuthorities());
 
         SecurityContextHolder.getContext().setAuthentication(authToken);
+        request.setAttribute("userId", jwtUtil.extractUserId(token));
 
         //filter is done. Pass the request forward -- next stop is the controller
         filterChain.doFilter(request, response);
