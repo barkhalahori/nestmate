@@ -4,6 +4,7 @@ import com.nestmate.user_service.dto.*;
 import com.nestmate.user_service.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
 
 @RestController
 @RequestMapping("/auth")
@@ -13,8 +14,12 @@ public class AuthController {
     private UserService userService;
 
     @PostMapping("/register")
-    public String register(@RequestBody RegisterRequest request){
-        return userService.register(request);
+    public ResponseEntity<String> register(@RequestBody RegisterRequest request){
+        String role = request.getRole();
+        if (!"SEEKER".equals(role) && !"LANDLORD".equals(role)) {
+            return ResponseEntity.badRequest().body("Role must be SEEKER or LANDLORD");
+        }
+        return ResponseEntity.ok(userService.register(request));
     }
 
     @PostMapping("/login")
