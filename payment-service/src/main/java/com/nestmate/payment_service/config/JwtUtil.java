@@ -49,6 +49,25 @@ public class JwtUtil {
                 .getSubject();
     }
 
+    public String extractType(String token) {
+        return Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .get("type", String.class);
+    }
+
+    public Long extractUserId(String token) {
+        Number id = Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .get("userId", Number.class);
+        return id == null ? null : id.longValue();
+    }
+
     public boolean isTokenValid(String token) {
         try {
             Jwts.parser().verifyWith(key).build().parseSignedClaims(token);

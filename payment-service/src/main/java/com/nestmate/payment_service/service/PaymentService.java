@@ -18,6 +18,9 @@ import java.util.List;
 @Service
 public class PaymentService {
 
+    private static final double VERIFICATION_FEE = 99.0;
+    private static final String CURRENCY = "inr";
+
     @Autowired
     private PaymentRepository paymentRepository;
 
@@ -40,8 +43,8 @@ public class PaymentService {
 
         //create payment intent on Stripe
         PaymentIntentCreateParams params = PaymentIntentCreateParams.builder()
-                .setAmount((long) (request.getAmount() * 100))
-                .setCurrency(request.getCurrency())
+                .setAmount((long) (VERIFICATION_FEE * 100))
+                .setCurrency(CURRENCY)
                 .build();
 
         PaymentIntent intent = PaymentIntent.create(params);
@@ -51,8 +54,8 @@ public class PaymentService {
         payment.setUserId(request.getUserId());
         payment.setCreatedAt(LocalDateTime.now());
         payment.setStripePaymentIntentId(intent.getId());
-        payment.setCurrency(request.getCurrency());
-        payment.setAmount(request.getAmount());
+        payment.setCurrency(CURRENCY);
+        payment.setAmount(VERIFICATION_FEE);
         payment.setStatus("PENDING");
 
         Payment saved = paymentRepository.save(payment);
