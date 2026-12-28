@@ -56,8 +56,8 @@ Each service owns its own data (separate MySQL database for users, listings and 
 - **Profiles:** seekers save preferences (location, budget, vegetarian, gender preference, AC, electricity included).
 - **Listings:** landlords post listings; any logged-in user can browse them.
 - **Matching:** seekers get listings ranked by a weighted compatibility score (see [How matching works](#how-matching-works)).
-- **Events:** creating a listing publishes a `listing-created` event to Kafka; notification-service consumes it. If Kafka is down, the listing is still saved and a warning is logged.
-- **Payments:** creates a real Stripe PaymentIntent for a ₹99 verification fee and blocks a second payment from the same user.
+- **Events:** creating a listing publishes a `listing-created` event to Kafka; notification-service consumes it. If Kafka is down, the listing is still saved, the request is delayed by a few seconds (producer timeouts 2-3s), and a warning is logged.
+- **Payments:** creates a real Stripe PaymentIntent for a fixed ₹99 verification fee (the price and the payer are set on the server), blocks a second payment from the same user, and verifies the signature on the Stripe webhook.
 - **Chatbot:** a floating chat widget answers general questions through a locally hosted Llama 3.2 model.
 
 ---
@@ -192,8 +192,8 @@ Requests from the React app go to the gateway at `http://localhost:8080`, except
 ### Profile (user-service)
 | Method | Endpoint | Description | Token required |
 |---|---|---|---|
-| POST | /profile | Save the seeker's preferences | Yes |
-| GET | /profile/{userId} | Get a user's preferences | Yes |
+| POST | /profile | Save the seeker's preferences | Yes (own data only) |
+| GET | /profile/{userId} | Get a user's preferences | Yes (own data only) |
 
 ### Listings (listing-service)
 | Method | Endpoint | Description | Token required      |
@@ -205,14 +205,14 @@ Requests from the React app go to the gateway at `http://localhost:8080`, except
 ### Matching (matching-service)
 | Method | Endpoint | Description | Token required |
 |---|---|---|---|
-| GET | /match/{userId} | Ranked listings for that seeker | Yes (forwarded to user-service and listing-service, which validate it) |
+| GET | /match/{userId} | Ranked listings for that seeker | Yes (own data only; the token is forwarded to user-service and listing-service, which validate it) |
 
 ### Payments (payment-service)
 | Method | Endpoint | Description | Token required |
 |---|---|---|---|
-| POST | /payments/create-intent | Create a Stripe PaymentIntent | Not enforced yet |
-| POST | /payments/webhook | Mark a payment as successful | No (signature verification not implemented yet) |
-| GET | /payments/{userId} | Payment history | Not enforced yet |
+| POST | /payments/create-intent | Create a Stripe PaymentIntent | Yes (payer taken from the token; price fixed on the server) |
+| POST | /payments/webhook | Mark a payment as successful | No login (Stripe calls it); verified by Stripe signature |
+| GET | /payments/{userId} | Payment history | Yes (own data only) |
 
 ### Chatbot (chatbot-service)
 | Method | Endpoint | Description | Token required |
@@ -255,8 +255,8 @@ This is a rule-based weighted score, not a trained model. Possible next steps ar
 
 ## Known limitations & roadmap
 
-- **Payments are incomplete.** The PaymentIntent is created, but the frontend has no Stripe.js card form, and `/payments/webhook` accepts a plain payment ID without verifying Stripe's signature, so payments stay `PENDING`. payment-service also has no JWT filter yet.
-- **Role enforcement is partial.** `POST /listings` requires the `LANDLORD` role and takes the listing owner from the verified JWT. Other endpoints (profile, matching, payments) still trust the `userId` in the URL and only check that the caller is logged in. Roles are account types chosen at registration, not an admin privilege system.
+- **Payments are incomplete.** The frontend has no Stripe.js card form, so no real card payment can complete end to end. The webhook's signature verification has been tested with locally signed requests, not with real Stripe events.
+- **Roles are enforced in one place.** `POST /listings` requires `LANDLORD`. Listings, profiles and payments take the owner from the verified JWT, and reading another user's profile or payments returns 403. Roles are account types chosen at registration (validated as SEEKER or LANDLORD), not an admin privilege system.
 - **Refresh tokens are stateless**, so they cannot be revoked before they expire. Planned: store them in the database, rotate on use, add logout.
 - **Notifications are only logged.** Email or push delivery is not implemented.
 - **Chatbot has no access to listing data**, so it can give generic or incorrect answers about what the platform offers.
