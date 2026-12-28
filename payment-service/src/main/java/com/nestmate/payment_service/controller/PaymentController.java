@@ -8,18 +8,50 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import com.stripe.model.PaymentIntent;
+import com.stripe.exception.SignatureVerificationException;
+import com.stripe.model.Event;
+import com.stripe.net.Webhook;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/payments")
 public class PaymentController {
+    @Value("${stripe.webhook.secret}")
+    private String webhookSecret;
+
     @Autowired
     private PaymentService paymentService;
 
     @PostMapping("/webhook")
-    public void handleWebhook(@RequestBody String paymentIntentId){
-        paymentService.handleWebhook(paymentIntentId);
+    public ResponseEntity<String> handleWebhook(
+            @RequestBody String payload,
+            @RequestHeader(value = "Stripe-Signature", required = false) String sigHeader) {
+
+        if (sigHeader == null) {
+            return ResponseEntity.badRequest().body("Missing Stripe-Signature header");
+        }
+
+        Event event;
+        try {
+            // Recomputes the signature with our secret, compares it, and rejects old timestamps
+            event = Webhook.constructEvent(payload, sigHeader, webhookSecret);
+        } catch (SignatureVerificationException e) {
+            return ResponseEntity.badRequest().body("Invalid signature");
+        }
+
+        if ("payment_intent.succeeded".equals(event.getType())) {
+            try {
+                // Only reached after the signature has been verified
+                PaymentIntent intent = (PaymentIntent) event.getDataObjectDeserializer().deserializeUnsafe();
+                paymentService.handleWebhook(intent.getId());
+            } catch (Exception e) {
+                return ResponseEntity.badRequest().body("Unreadable event data");
+            }
+        }
+        return ResponseEntity.ok("ok");
     }
 
     @PostMapping("/create-intent")

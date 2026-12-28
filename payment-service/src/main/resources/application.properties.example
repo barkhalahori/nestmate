@@ -12,3 +12,5 @@ spring.jpa.show-sql=true
 
 stripe.secret.key=your_stripe_secret_key
 jwt.secret=REPLACE_WITH_A_RANDOM_SECRET_OF_AT_LEAST_32_CHARACTERS
+
+stripe.webhook.secret=whsec_replace_with_your_stripe_webhook_signing_secret
