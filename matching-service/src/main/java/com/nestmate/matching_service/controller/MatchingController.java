@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.client.ResourceAccessException;
 
 import java.util.List;
 
@@ -29,6 +31,12 @@ public class MatchingController {
     @ExceptionHandler(HttpClientErrorException.class)
     public ResponseEntity<String> handleDownstreamError(HttpClientErrorException e) {
         return ResponseEntity.status(e.getStatusCode()).body(e.getResponseBodyAsString());
+    }
+
+    @ExceptionHandler(ResourceAccessException.class)
+    public ResponseEntity<String> handleServiceDown(ResourceAccessException e) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body("A required service is unavailable. Please try again shortly.");
     }
 
 }
